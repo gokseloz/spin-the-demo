@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>spin-the-demo: live demo</title>
+    <!--
+      Shareable demo link (/spin-the-demo/demo/). It has its own og:url, because
+      link previews (e.g. LinkedIn) replace the shared URL with og:url, and the
+      app's og:url has no `?demo`. Visitors are sent straight to the demo mode.
+    -->
+    <meta name="description" content="Try spin-the-demo without a login: sample roster, data saved only in your browser." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="spin-the-demo: team app to pick the next demo presenter" />
+    <meta property="og:description" content="Live demo, no login needed. React, TypeScript, MUI and Vite, with Supabase for auth and realtime sync." />
+    <meta property="og:url" content="https://gokseloz.github.io/spin-the-demo/demo/" />
+    <meta property="og:image" content="https://gokseloz.github.io/spin-the-demo/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta http-equiv="refresh" content="0; url=../?demo" />
+    <script>
+      location.replace("../?demo");
+    </script>
+  </head>
+  <body>
+    <a href="../?demo">Open the demo</a>
+  </body>
+</html>
