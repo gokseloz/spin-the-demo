@@ -3,6 +3,7 @@ import {
   Alert,
   Box,
   Button,
+  Divider,
   Paper,
   TextField,
   Typography,
@@ -10,9 +11,10 @@ import {
 
 type Props = {
   onSignIn: (email: string, password: string) => Promise<void>;
+  onTryDemo: () => void;
 };
 
-export default function LoginScreen({ onSignIn }: Props) {
+export default function LoginScreen({ onSignIn, onTryDemo }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +83,17 @@ export default function LoginScreen({ onSignIn }: Props) {
         >
           {busy ? "Signing in…" : "Sign in"}
         </Button>
+        <Divider sx={{ my: 3 }}>or</Divider>
+        <Button variant="outlined" fullWidth size="large" onClick={onTryDemo}>
+          Try the demo (no login)
+        </Button>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: "block", textAlign: "center", mt: 1 }}
+        >
+          Sample data, saved only in your browser.
+        </Typography>
       </Paper>
     </Box>
   );

@@ -1,24 +1,28 @@
 import { useEffect, useState } from "react";
 import type { Participant, Settings, Spin } from "../types";
-import { TEAM_MEMBERS } from "../data/team";
+import { DEMO_MEMBERS, TEAM_MEMBERS } from "../data/team";
 
-const KEYS = {
-  participants: "spin-the-demo:participants",
-  spins: "spin-the-demo:spins",
-  settings: "spin-the-demo:settings",
+// Demo data gets its own keys so it never mixes with local team data.
+// Settings (theme, sound) are shared.
+const keysFor = (demo: boolean) => {
+  const prefix = demo ? "spin-the-demo:demo:" : "spin-the-demo:";
+  return {
+    participants: `${prefix}participants`,
+    spins: `${prefix}spins`,
+    settings: "spin-the-demo:settings",
+  };
 };
 
-const createDefaultParticipants = (): Participant[] => {
+const createDefaultParticipants = (demo = false): Participant[] => {
   const createdAt = Date.now();
-  return TEAM_MEMBERS.map((member, index) => ({
+  const members = demo ? DEMO_MEMBERS : TEAM_MEMBERS;
+  return members.map((member, index) => ({
     id: String(index + 1),
     ...member,
     active: true,
     createdAt: new Date(createdAt + index).toISOString(),
   }));
 };
-
-const DEFAULT_PARTICIPANTS = createDefaultParticipants();
 
 const DEFAULT_SETTINGS: Settings = {
   soundEnabled: true,
@@ -43,18 +47,23 @@ function save<T>(key: string, value: T) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
-export function useLocalStore() {
+/**
+ * localStorage-backed store. `demo` switches to the sample roster and separate
+ * keys. It is read once on mount, so remount (change `key`) to switch modes.
+ */
+export function useLocalStore(demo = false) {
+  const [keys] = useState(() => keysFor(demo));
   const [participants, setParticipants] = useState<Participant[]>(() =>
-    load(KEYS.participants, DEFAULT_PARTICIPANTS),
+    load(keys.participants, createDefaultParticipants(demo)),
   );
-  const [spins, setSpins] = useState<Spin[]>(() => load(KEYS.spins, []));
+  const [spins, setSpins] = useState<Spin[]>(() => load(keys.spins, []));
   const [settings, setSettings] = useState<Settings>(() =>
-    load(KEYS.settings, DEFAULT_SETTINGS),
+    load(keys.settings, DEFAULT_SETTINGS),
   );
 
-  useEffect(() => save(KEYS.participants, participants), [participants]);
-  useEffect(() => save(KEYS.spins, spins), [spins]);
-  useEffect(() => save(KEYS.settings, settings), [settings]);
+  useEffect(() => save(keys.participants, participants), [keys, participants]);
+  useEffect(() => save(keys.spins, spins), [keys, spins]);
+  useEffect(() => save(keys.settings, settings), [keys, settings]);
 
   const addParticipant = (name: string, emoji: string) =>
     setParticipants((prev) => [
@@ -90,7 +99,7 @@ export function useLocalStore() {
     setSpins((prev) => prev.filter((s) => s.id !== id));
 
   const resetRound = () => {
-    setParticipants(createDefaultParticipants());
+    setParticipants(createDefaultParticipants(demo));
     setSpins([]);
   };
 
@@ -98,7 +107,7 @@ export function useLocalStore() {
     setSettings((prev) => ({ ...prev, ...patch }));
 
   const resetAll = () => {
-    setParticipants(createDefaultParticipants());
+    setParticipants(createDefaultParticipants(demo));
     setSpins([]);
     setSettings(DEFAULT_SETTINGS);
   };

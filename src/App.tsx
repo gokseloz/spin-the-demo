@@ -26,14 +26,40 @@ import { useAuth } from "./hooks/useAuth";
 import { getEligible } from "./lib/pickWinner";
 import { playWinSound } from "./lib/sound";
 import { isSupabaseConfigured } from "./lib/supabase";
+import { isDemoUrl, setDemoUrl } from "./lib/demo";
 import { buildTheme } from "./theme";
 import type { Participant } from "./types";
 
 export default function App() {
+  const [demo, setDemo] = useState(isDemoUrl);
+
+  function changeDemo(on: boolean) {
+    setDemoUrl(on);
+    setDemo(on);
+  }
+
+  // `key` remounts the app so the local store reloads with the right data.
+  return (
+    <SpinApp
+      key={demo ? "demo" : "team"}
+      demo={demo}
+      onTryDemo={() => changeDemo(true)}
+      onExitDemo={() => changeDemo(false)}
+    />
+  );
+}
+
+type SpinAppProps = {
+  demo: boolean;
+  onTryDemo: () => void;
+  onExitDemo: () => void;
+};
+
+function SpinApp({ demo, onTryDemo, onExitDemo }: SpinAppProps) {
   const { session, loading: authLoading, signIn, signOut } = useAuth();
   const [wheelResetKey, setWheelResetKey] = useState(0);
   const authed = Boolean(session) || !isSupabaseConfigured;
-  const store = useStore(authed);
+  const store = useStore(authed, demo);
 
   const theme = useMemo(
     () => buildTheme(store.settings.themeMode),
@@ -77,7 +103,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  if (isSupabaseConfigured && authLoading) {
+  if (isSupabaseConfigured && authLoading && !demo) {
     return (
       <ThemeProvider theme={theme}>
         <CssBaseline />
@@ -95,11 +121,11 @@ export default function App() {
     );
   }
 
-  if (isSupabaseConfigured && !session) {
+  if (isSupabaseConfigured && !session && !demo) {
     return (
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <LoginScreen onSignIn={signIn} />
+        <LoginScreen onSignIn={signIn} onTryDemo={onTryDemo} />
       </ThemeProvider>
     );
   }
@@ -112,10 +138,16 @@ export default function App() {
           <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 600 }}>
             🎡 Spin the Demo
           </Typography>
-          {!isSupabaseConfigured && (
+          {demo ? (
             <Typography variant="caption" color="text.secondary" sx={{ mr: 2 }}>
-              local mode
+              demo mode · data stays in your browser
             </Typography>
+          ) : (
+            !isSupabaseConfigured && (
+              <Typography variant="caption" color="text.secondary" sx={{ mr: 2 }}>
+                local mode
+              </Typography>
+            )
           )}
           <IconButton
             onClick={() =>
@@ -133,10 +165,17 @@ export default function App() {
               <DarkModeIcon />
             )}
           </IconButton>
-          {isSupabaseConfigured && session && (
-            <Button color="inherit" onClick={signOut} size="small">
-              Sign out
+          {demo ? (
+            <Button color="inherit" onClick={onExitDemo} size="small">
+              Exit demo
             </Button>
+          ) : (
+            isSupabaseConfigured &&
+            session && (
+              <Button color="inherit" onClick={signOut} size="small">
+                Sign out
+              </Button>
+            )
           )}
         </Toolbar>
       </AppBar>

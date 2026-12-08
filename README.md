@@ -13,6 +13,7 @@ A team wheel for picking the next demo presenter. React + MUI + Vite, optionally
 - Spacebar to spin
 - **Local mode**: works fully offline with localStorage
 - **Team mode**: Supabase backend with shared login + realtime sync
+- **Demo mode**: "Try the demo" on the login screen (or open the app with `?demo`). Sample roster, data saved only in the visitor's browser, never touches Supabase
 
 ## Running locally
 
@@ -39,6 +40,8 @@ Without env vars set, the app runs in **local mode** — everything persists to 
 5. Restart `npm run dev`. You'll now see a login screen — sign in with the shared account.
 
 > The anon key is safe to expose publicly **because RLS requires `authenticated` for all reads/writes.** Anyone without the shared password gets 401s.
+
+Visitors without the password can still use **demo mode**: the login screen has a "Try the demo (no login)" button, and `https://YOUR-USERNAME.github.io/spin-the-demo/?demo` skips the login screen. Demo mode uses its own localStorage keys and a sample roster, so it never shows or changes team data.
 
 ## Deploying to GitHub Pages
 

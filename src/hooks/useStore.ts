@@ -26,11 +26,15 @@ export type ClientPrefs = {
 /**
  * Returns a unified store. When Supabase env vars are set AND the caller passes
  * `authed=true`, data flows through Supabase. Otherwise localStorage is used.
+ * In demo mode Supabase is never touched, even for a signed-in user.
  * UI prefs (theme, sound) always live in localStorage.
  */
-export function useStore(authed: boolean): StoreApi & ClientPrefs {
-  const local = useLocalStore();
-  const useRemote = isSupabaseConfigured && authed;
+export function useStore(
+  authed: boolean,
+  demo = false,
+): StoreApi & ClientPrefs {
+  const local = useLocalStore(demo);
+  const useRemote = isSupabaseConfigured && authed && !demo;
   const remote = useSupabaseStore(useRemote);
 
   if (useRemote) {
